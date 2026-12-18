@@ -1,0 +1,39 @@
+name: Lab verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Validate scripts and monitor transitions
+        run: |
+          command -v shellcheck
+          bash scripts/run-tests.sh --static
+          git diff --check
+      - name: Validate Compose and start
+        run: |
+          docker compose config -q
+          bash scripts/setup.sh
+          bash scripts/start.sh
+          bash scripts/health-check.sh --json
+      - name: Exercise all six incidents and repeat the outage
+        run: |
+          bash scripts/run-tests.sh
+          bash scripts/run-tests.sh INC-001
+      - name: Record failure diagnostics
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --timestamps --tail 100
+          bash scripts/health-check.sh --json || true
+      - name: Remove lab and verify cleanup
+        if: always()
+        run: |
+          bash scripts/cleanup.sh --confirm
+          test -z "$(docker ps -aq --filter label=com.docker.compose.project=athif-ir-lab)"
+          test -z "$(docker network ls -q --filter label=com.docker.compose.project=athif-ir-lab)"
