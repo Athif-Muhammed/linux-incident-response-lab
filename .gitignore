@@ -1,0 +1,12 @@
+.*
+!.github/
+!.env.example
+!.editorconfig
+!.gitignore
+evidence/*
+!evidence/README.md
+!evidence/native.txt
+*.log
+*.pem
+*.key
+__pycache__/
