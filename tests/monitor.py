@@ -78,6 +78,12 @@ exit "${CURL_RC:-0}"
     run(0, "recover", "--auto")
     assert attempts.read_text() == "backend\nbackend\n"
     assert (work / ".lab/budget").read_text().strip() == "0 0"
+    (work / ".lab/health.jsonl").write_bytes(b"x" * 262144)
+    run(0)
+    assert (work / ".lab/health.jsonl.1").stat().st_size == 262144
+    (work / ".env").write_text("LAB_PORT=$(touch unsafe)\n")
+    run(3)
+    assert not (work / "unsafe").exists()
     print("PASS offline monitor, warning, timeout, outage, transitions, validation,"
           " cleanup guard, dry run, cooldown, retry cap and targeted recovery")
 

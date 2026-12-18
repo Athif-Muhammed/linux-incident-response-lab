@@ -23,7 +23,14 @@ case ${1:-} in
 esac
 [[ $AUTO_RECOVER == 0 ]] || die "Disable auto recovery during tests"
 bash scripts/setup.sh
+other_services() {
+  docker ps -a --format '{{.ID}} {{.State}} {{.Label "com.docker.compose.project"}}' |
+    awk -v project="$project" '$3 != project { print $1, $2 }' | sort
+}
+before=$(other_services)
 bash scripts/start.sh
+proxy_id=$(dc ps -q proxy)
+[[ $(dc port proxy 8080) == "127.0.0.1:$LAB_PORT" ]] || die "Unexpected proxy binding"
 current=
 restore() {
   local rc=$?
@@ -55,7 +62,7 @@ for current in "${cases[@]}"; do
     expect 2 bash scripts/health-check.sh
     if [[ $current == INC-001 ]]; then
       [[ $(service_state backend) == exited* ]]
-      dc logs --tail 100 proxy | grep -Ei 'upstream|could not be resolved' >/dev/null
+      dc logs --tail 100 proxy 2>&1 | grep -Ei 'upstream|could not be resolved' >/dev/null
       expect 2 env FAIL_LIMIT=1 bash scripts/recover.sh --dry-run
       [[ $(service_state backend) == exited* ]]
     fi
@@ -65,9 +72,16 @@ for current in "${cases[@]}"; do
   bash scripts/recover.sh "$current"
   wait_http 200
   expect 0 bash scripts/health-check.sh
+  [[ $(dc ps -q proxy) == "$proxy_id" ]] || die "Proxy was replaced"
+  if [[ $current == INC-005 ]]; then
+    dc exec -T proxy wget -T 3 -qO- http://backend/ | cmp - backend/index.html
+  fi
   bash scripts/collect-evidence.sh "$current"
   echo "$(date -u +%FT%TZ) $current passed" | tee -a "$summary"
   current=
 done
 expect 3 bash scripts/cleanup.sh
 wait_http 200
+after=$(other_services)
+[[ $before == "$after" ]] || die "Unrelated container states changed during the run. Investigate independently."
+log "Unrelated container IDs and states unchanged"

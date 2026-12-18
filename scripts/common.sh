@@ -50,9 +50,11 @@ guard() {
   need docker timeout curl
   engine || die "Local Docker unavailable. Check context and daemon."
   dc version >/dev/null
-  local ids id net
+  local ids id net service
   ids=$(docker ps -aq --filter "label=com.docker.compose.project=$project")
   for id in $ids; do
+    service=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$id")
+    [[ $service == proxy || $service == backend ]] || die "Unrecognized project service"
     [[ $(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id") == "$root" ]] || die "Project collision"
   done
   net=$(docker network ls -q --filter "name=^${project}_lab$")
