@@ -1,0 +1,15 @@
+2026-12-18T05:41:15.750565+00:00 nginx version: nginx/1.24.0 (Ubuntu) native loopback, Python backend
+2026-12-18T05:41:15.751978+00:00 INC-003 Address already in use
+2026-12-18T05:41:16.062148+00:00 ss identified listener, stalled response curl exit 28
+2026-12-18T05:41:16.069196+00:00 INC-004 Permission denied, owner/group checked, chown self and chmod 600 restored read
+2026-12-18T05:41:16.084575+00:00 INC-002 unknown directive rejected, corrected nginx -t passed
+2026-12-18T05:41:16.099801+00:00 HTTP 200 marker verified
+2026-12-18T05:41:16.099842+00:00 INC-003 released port reused by nginx
+2026-12-18T05:41:16.605522+00:00 HTTP 502 upstream unavailable
+2026-12-18T05:41:16.605571+00:00 INC-001 scripted detection seconds 0.0053
+2026-12-18T05:41:16.614952+00:00 HTTP 200 marker verified
+2026-12-18T05:41:16.614992+00:00 scripted backend recovery seconds 0.0094
+2026-12-18T05:41:16.616362+00:00 access GET / HTTP/1.1 200 24
+2026-12-18T05:41:16.616389+00:00 access GET / HTTP/1.1 502 166
+2026-12-18T05:41:16.616395+00:00 access GET / HTTP/1.1 200 24
+2026-12-18T05:41:16.616435+00:00 error log matched Connection refused
