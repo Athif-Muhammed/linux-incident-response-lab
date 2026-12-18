@@ -3,6 +3,7 @@
 !.env.example
 !.editorconfig
 !.gitignore
+!.gitattributes
 evidence/*
 !evidence/README.md
 !evidence/native.txt

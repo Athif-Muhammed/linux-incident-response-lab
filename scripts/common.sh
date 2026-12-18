@@ -63,7 +63,7 @@ guard() {
   fi
 }
 wait_http() {
-  local end=$((SECONDS + 35)) code
+  local end=$((SECONDS + 35)) code=""
   until ((SECONDS >= end)); do
     if code=$(curl --noproxy '*' -s --max-time "$TIMEOUT" -o "$state/check" -w '%{http_code}' "$url") && [[ $code == "$1" ]]; then
       if [[ $1 != 200 ]] || cmp -s backend/index.html "$state/check"; then
