@@ -1,0 +1,10 @@
+[Unit]
+Description=Sample local Linux incident lab health
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/linux-incident-response-lab
+ExecStart=/bin/bash scripts/health-check.sh --json
+TimeoutStartSec=90
+NoNewPrivileges=yes
+SuccessExitStatus=1

@@ -1,0 +1,3 @@
+# Example user crontab. Adjust checkout path first.
+PATH=/usr/local/bin:/usr/bin:/bin
+*/2 * * * * cd "$HOME/linux-incident-response-lab" && /bin/bash scripts/health-check.sh --json >/dev/null
